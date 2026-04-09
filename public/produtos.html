@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gridflow — Produtos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/animations.css">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:#fff; color:#111; font-family:'Inter',-apple-system,sans-serif; min-height:100vh; display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+    body.cart-open { overflow:hidden; }
+
+    /* NAVBAR */
+    .navbar { background:#fff; border-bottom:1px solid #f0f0f0; padding:0 2.5rem; height:64px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:200; }
+    .navbar-brand { display:flex; align-items:center; gap:0.5rem; text-decoration:none; }
+    .navbar-brand-icon { width:30px; height:30px; background:#111; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:0.85rem; }
+    .navbar-brand-name { font-size:1rem; font-weight:800; color:#111; letter-spacing:-0.4px; }
+    .navbar-center { display:flex; gap:0.25rem; }
+    .nav-link { padding:0.4rem 0.85rem; font-size:0.8rem; font-weight:600; color:#666; text-decoration:none; border-radius:50px; transition:background 0.2s,color 0.2s; }
+    .nav-link:hover { background:#f5f5f5; color:#111; }
+    .nav-link.active { background:#111; color:#fff; }
+    .navbar-right { display:flex; align-items:center; gap:0.75rem; }
+    .navbar-username { color:#aaa; font-size:0.82rem; font-weight:500; }
+    .btn-cart { position:relative; width:38px; height:38px; background:transparent; border:1px solid #e5e5e5; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.2s; color:#111; }
+    .btn-cart:hover { background:#f5f5f5; border-color:#d0d0d0; }
+    .btn-cart svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .cart-badge { position:absolute; top:-4px; right:-4px; background:#111; color:#fff; font-size:0.6rem; font-weight:800; min-width:16px; height:16px; border-radius:50px; display:flex; align-items:center; justify-content:center; padding:0 4px; border:2px solid #fff; opacity:0; transform:scale(0.6); transition:opacity 0.2s,transform 0.2s cubic-bezier(0.34,1.56,0.64,1); }
+    .cart-badge.visible { opacity:1; transform:scale(1); }
+    .cart-badge.bump { animation:gf-badge-bump 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+    .btn-logout { padding:0.4rem 1.1rem; background:#111; color:#fff; border:none; border-radius:50px; font-size:0.78rem; font-weight:600; cursor:pointer; transition:opacity 0.2s; }
+    .btn-logout:hover { opacity:0.7; }
+
+    /* PAGE HEADER */
+    .page-hero { padding:4rem 2.5rem 3.5rem; border-bottom:1px solid #f0f0f0; }
+    .page-hero-inner { max-width:1280px; margin:0 auto; }
+    .page-tag { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:#bbb; margin-bottom:0.75rem; }
+    .page-title { font-size:clamp(2rem,4vw,3.2rem); font-weight:900; letter-spacing:-1.5px; line-height:1.05; color:#111; margin-bottom:0.75rem; }
+    .page-title .muted { color:#aaa; }
+    .page-sub { font-size:0.9rem; color:#999; line-height:1.6; max-width:480px; }
+
+    /* CATEGORY GRID */
+    .categories-section { padding:3rem 2.5rem 4rem; max-width:1280px; margin:0 auto; width:100%; }
+    .cat-section-title { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:#bbb; margin-bottom:1.5rem; }
+    .categories-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; margin-bottom:4rem; }
+    @media (max-width:900px) { .categories-grid { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:560px) { .categories-grid { grid-template-columns:1fr; } }
+
+    .category-card {
+      border:1px solid #ebebeb; border-radius:14px; padding:1.75rem;
+      text-decoration:none; display:flex; flex-direction:column; gap:1rem;
+      transition:border-color 0.25s,box-shadow 0.25s,transform 0.25s;
+      background:#fff; position:relative; overflow:hidden;
+    }
+    .category-card:hover { border-color:#d0d0d0; box-shadow:0 10px 36px rgba(0,0,0,0.07); transform:translateY(-3px); }
+    .category-card-icon { font-size:2rem; line-height:1; }
+    .category-card-body { flex:1; }
+    .category-card-name { font-size:1rem; font-weight:800; color:#111; letter-spacing:-0.3px; margin-bottom:0.3rem; }
+    .category-card-desc { font-size:0.8rem; color:#999; line-height:1.55; }
+    .category-card-footer { display:flex; align-items:center; justify-content:space-between; }
+    .category-card-count { font-size:0.72rem; color:#bbb; font-weight:500; text-transform:uppercase; letter-spacing:0.5px; }
+    .category-card-price { font-size:0.8rem; font-weight:700; color:#555; }
+    .category-card-arrow { position:absolute; bottom:1.75rem; right:1.75rem; font-size:1.1rem; color:#ddd; transition:color 0.2s,transform 0.2s; }
+    .category-card:hover .category-card-arrow { color:#111; transform:translateX(4px); }
+
+    /* LOADING */
+    .loading-grid { display:flex; justify-content:center; padding:4rem; }
+    .loading-spinner { width:32px; height:32px; border:2px solid #eee; border-top:2px solid #111; border-radius:50%; animation:gf-spin 0.7s linear infinite; }
+
+    /* FOOTER */
+    .footer { border-top:1px solid #f0f0f0; padding:1.75rem 2.5rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; }
+    .footer-brand { font-size:0.875rem; font-weight:800; color:#111; }
+    .footer-links { display:flex; gap:1.5rem; }
+    .footer-link { color:#aaa; text-decoration:none; font-size:0.78rem; font-weight:500; transition:color 0.2s; }
+    .footer-link:hover { color:#111; }
+    .footer-copy { color:#ccc; font-size:0.75rem; }
+
+    /* CART (same as shop) */
+    .cart-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.35); z-index:300; opacity:0; pointer-events:none; transition:opacity 0.3s; backdrop-filter:blur(2px); }
+    .cart-overlay.active { opacity:1; pointer-events:all; }
+    .cart-drawer { position:fixed; top:0; right:0; width:420px; height:100vh; background:#fff; z-index:400; display:flex; flex-direction:column; transform:translateX(100%); transition:transform 0.35s cubic-bezier(0.32,0.72,0,1); box-shadow:-8px 0 40px rgba(0,0,0,0.1); }
+    .cart-drawer.active { transform:translateX(0); }
+    @media (max-width:480px) { .cart-drawer { width:100vw; } }
+    .cart-header { padding:1.5rem 1.5rem 1.25rem; border-bottom:1px solid #f0f0f0; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+    .cart-header-left { display:flex; align-items:baseline; gap:0.6rem; }
+    .cart-title { font-size:1rem; font-weight:800; color:#111; }
+    .cart-item-count { font-size:0.78rem; color:#aaa; }
+    .btn-close-cart { width:32px; height:32px; background:#f5f5f5; border:none; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; color:#555; font-size:1rem; transition:all 0.15s; }
+    .btn-close-cart:hover { background:#eee; color:#111; }
+    .cart-items { flex:1; overflow-y:auto; padding:1rem 1.5rem; display:flex; flex-direction:column; }
+    .cart-items::-webkit-scrollbar { width:4px; }
+    .cart-items::-webkit-scrollbar-thumb { background:#eee; border-radius:4px; }
+    .cart-empty { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.75rem; padding:3rem 1.5rem; text-align:center; }
+    .cart-empty-icon { width:56px; height:56px; background:#f5f5f5; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.5rem; }
+    .cart-empty-title { font-size:0.9rem; font-weight:700; color:#111; }
+    .cart-empty-sub { font-size:0.8rem; color:#bbb; line-height:1.5; max-width:200px; }
+    .cart-item { display:flex; gap:0.9rem; padding:1rem 0; border-bottom:1px solid #f5f5f5; animation:gf-item-in 0.25s ease; }
+    .cart-item:last-child { border-bottom:none; }
+    .cart-item-img { width:60px; height:60px; border-radius:8px; object-fit:cover; background:#f5f5f5; flex-shrink:0; border:1px solid #ebebeb; }
+    .cart-item-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:0.3rem; }
+    .cart-item-name { font-size:0.825rem; font-weight:700; color:#111; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .cart-item-category { font-size:0.7rem; color:#bbb; font-weight:500; text-transform:uppercase; letter-spacing:0.4px; }
+    .cart-item-bottom { display:flex; align-items:center; justify-content:space-between; margin-top:0.2rem; }
+    .cart-item-price { font-size:0.9rem; font-weight:900; color:#111; }
+    .cart-item-price .currency { font-size:0.65rem; font-weight:600; color:#888; margin-right:1px; }
+    .qty-controls { display:flex; align-items:center; background:#f5f5f5; border-radius:50px; padding:2px; }
+    .qty-btn { width:24px; height:24px; border:none; background:transparent; cursor:pointer; border-radius:50%; font-size:0.9rem; font-weight:700; color:#444; display:flex; align-items:center; justify-content:center; transition:background 0.15s; font-family:inherit; }
+    .qty-btn:hover { background:#e5e5e5; }
+    .qty-value { font-size:0.78rem; font-weight:800; color:#111; min-width:20px; text-align:center; }
+    .btn-remove-item { width:26px; height:26px; background:transparent; border:none; cursor:pointer; color:#ccc; font-size:0.95rem; display:flex; align-items:center; justify-content:center; border-radius:50%; transition:all 0.15s; flex-shrink:0; align-self:flex-start; margin-top:2px; }
+    .btn-remove-item:hover { background:#fee2e2; color:#dc2626; }
+    .cart-footer { padding:1.25rem 1.5rem 1.5rem; border-top:1px solid #f0f0f0; flex-shrink:0; }
+    .cart-summary { display:flex; flex-direction:column; gap:0.5rem; margin-bottom:1.25rem; }
+    .cart-summary-row { display:flex; justify-content:space-between; }
+    .cart-summary-label { font-size:0.8rem; color:#999; }
+    .cart-summary-value { font-size:0.8rem; color:#555; font-weight:600; }
+    .cart-total-row { display:flex; justify-content:space-between; align-items:baseline; padding-top:0.75rem; border-top:1px solid #f0f0f0; margin-top:0.25rem; }
+    .cart-total-label { font-size:0.875rem; font-weight:700; color:#111; }
+    .cart-total-value { font-size:1.25rem; font-weight:900; color:#111; letter-spacing:-0.6px; }
+    .cart-total-value .currency { font-size:0.75rem; font-weight:600; color:#888; margin-right:2px; }
+    .btn-checkout { width:100%; padding:0.85rem; background:#111; color:#fff; border:none; border-radius:10px; font-size:0.875rem; font-weight:700; cursor:pointer; transition:opacity 0.2s; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:0.5rem; margin-top:1.25rem; }
+    .btn-checkout:hover { opacity:0.75; }
+    .btn-checkout svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+    .btn-clear-cart { width:100%; padding:0.6rem; background:transparent; color:#bbb; border:none; font-size:0.75rem; font-weight:500; cursor:pointer; transition:color 0.2s; margin-top:0.5rem; font-family:inherit; }
+    .btn-clear-cart:hover { color:#dc2626; }
+    .toast { position:fixed; bottom:2rem; right:2rem; background:#111; border-radius:10px; padding:0.85rem 1.25rem; color:#fff; font-size:0.85rem; font-weight:500; box-shadow:0 4px 20px rgba(0,0,0,0.15); transform:translateY(100px); opacity:0; transition:all 0.3s; z-index:9999; max-width:300px; }
+    .toast.show { transform:translateY(0); opacity:1; }
+    .toast-success::before { content:'✓  '; color:#4ade80; font-weight:800; }
+
+    @media (max-width:640px) {
+      .navbar { padding:0 1.25rem; } .navbar-center { display:none; }
+      .page-hero { padding:3rem 1.25rem 2.5rem; }
+      .categories-section { padding:2rem 1.25rem 3rem; }
+      .footer { padding:1.5rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="/shop.html" class="navbar-brand">
+      <div class="navbar-brand-icon">◈</div>
+      <span class="navbar-brand-name">Gridflow</span>
+    </a>
+    <div class="navbar-center">
+      <a href="/shop.html"    class="nav-link">Loja</a>
+      <a href="/produtos.html" class="nav-link active">Produtos</a>
+    </div>
+    <div class="navbar-right">
+      <span class="navbar-username" id="usernameDisplay"></span>
+      <button class="btn-cart" id="cartBtn" title="Carrinho">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+      <button class="btn-logout" id="logoutBtn">Sair</button>
+    </div>
+  </nav>
+
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <p class="page-tag gf-fade">Catálogo</p>
+      <h1 class="page-title">
+        Explore por<br>
+        <span class="muted">categoria.</span>
+      </h1>
+      <p class="page-sub gf-fade">Escolha uma categoria para ver todos os assets disponíveis, com filtros e ordenação.</p>
+    </div>
+  </div>
+
+  <div class="gf-marquee">
+    <div class="gf-marquee-track" id="marqueeTrack"></div>
+  </div>
+
+  <section class="categories-section">
+    <p class="cat-section-title">Todas as categorias</p>
+    <div class="categories-grid" id="categoriesGrid">
+      <div class="loading-grid"><div class="loading-spinner"></div></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-brand">Gridflow</div>
+    <div class="footer-links">
+      <a href="/termos.html" class="footer-link">Termos de Uso</a>
+      <a href="/privacidade.html" class="footer-link">Privacidade</a>
+      <a href="/suporte.html" class="footer-link">Suporte</a>
+    </div>
+    <p class="footer-copy">&copy; 2026 Gridflow. Todos os direitos reservados.</p>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+      <div class="cart-header-left"><span class="cart-title">Carrinho</span><span class="cart-item-count" id="cartItemCount"></span></div>
+      <button class="btn-close-cart" id="closeCartBtn">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer" id="cartFooter" style="display:none;">
+      <div class="cart-summary">
+        <div class="cart-summary-row"><span class="cart-summary-label">Subtotal</span><span class="cart-summary-value" id="cartSubtotal">R$ 0,00</span></div>
+        <div class="cart-summary-row"><span class="cart-summary-label">Entrega</span><span class="cart-summary-value" style="color:#22c55e;font-weight:700;">Grátis</span></div>
+      </div>
+      <div class="cart-total-row"><span class="cart-total-label">Total</span><span class="cart-total-value"><span class="currency">R$</span><span id="cartTotal">0,00</span></span></div>
+      <button class="btn-checkout" id="checkoutBtn">Finalizar pedido <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+      <button class="btn-clear-cart" id="clearCartBtn">Limpar carrinho</button>
+    </div>
+  </aside>
+
+  <script src="/js/animations.js"></script>
+  <script src="/js/cart.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+    const username = localStorage.getItem('username');
+    if (!token) { window.location.href = '/login.html'; }
+    else { document.getElementById('usernameDisplay').textContent = username || ''; }
+    document.getElementById('logoutBtn').addEventListener('click', () => { localStorage.clear(); window.location.href = '/login.html'; });
+
+    function showToast(msg, type='success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.className = `toast toast-${type} show`;
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+    function fmt(p) { return p.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+    const ICONS = {
+      'Logo Design':'🎨','UI Kit':'🖥️','Icon Pack':'✦','Branding':'💼','Motion Design':'🎬','Social Media':'📱'
+    };
+    const DESCS = {
+      'Logo Design':'Logotipos vetoriais para marcas de alto impacto.',
+      'UI Kit':'Sistemas de design e componentes prontos para Figma.',
+      'Icon Pack':'Ícones vetoriais em múltiplos estilos e formatos.',
+      'Branding':'Identidades visuais completas e guias de marca.',
+      'Motion Design':'Animações e templates para After Effects e Premiere.',
+      'Social Media':'Templates para Instagram, LinkedIn, TikTok e mais.'
+    };
+
+    async function loadCategories() {
+      const grid = document.getElementById('categoriesGrid');
+      try {
+        const headers = { 'Authorization': `Bearer ${token}` };
+
+        // Try /api/categories first; fall back to deriving from /api/products
+        let cats;
+        const catRes = await fetch('/api/categories', { headers });
+        if (catRes.status === 401 || catRes.status === 403) { localStorage.clear(); window.location.href='/login.html'; return; }
+
+        if (catRes.ok) {
+          cats = await catRes.json();
+        } else {
+          // Fallback: derive categories from products list
+          const prodRes = await fetch('/api/products', { headers });
+          if (!prodRes.ok) throw new Error('failed');
+          const products = await prodRes.json();
+          const map = {};
+          products.forEach(p => {
+            if (!map[p.category]) map[p.category] = { category: p.category, count: 0, min_price: p.price, max_price: p.price };
+            map[p.category].count++;
+            if (p.price < map[p.category].min_price) map[p.category].min_price = p.price;
+            if (p.price > map[p.category].max_price) map[p.category].max_price = p.price;
+          });
+          cats = Object.values(map).sort((a,b) => a.category.localeCompare(b.category));
+        }
+        grid.innerHTML = '';
+        cats.forEach((cat, i) => {
+          const slug = encodeURIComponent(cat.category);
+          const card = document.createElement('a');
+          card.href = `/categoria.html?cat=${slug}`;
+          card.className = 'category-card gf-reveal';
+          card.style.transitionDelay = `${i * 60}ms`;
+          card.innerHTML = `
+            <div class="category-card-icon">${ICONS[cat.category] || '📦'}</div>
+            <div class="category-card-body">
+              <div class="category-card-name">${cat.category}</div>
+              <div class="category-card-desc">${DESCS[cat.category] || 'Assets digitais de alta qualidade.'}</div>
+            </div>
+            <div class="category-card-footer">
+              <span class="category-card-count">${cat.count} produto${cat.count!==1?'s':''}</span>
+              <span class="category-card-price">A partir de R$ ${fmt(cat.min_price)}</span>
+            </div>
+            <span class="category-card-arrow">→</span>
+          `;
+          grid.appendChild(card);
+        });
+        GF.initScrollReveal('.gf-reveal');
+      } catch {
+        grid.innerHTML = '<p style="color:#bbb;font-size:0.875rem;">Erro ao carregar categorias.</p>';
+      }
+    }
+
+    Cart.init(showToast);
+    GF.initCursor();
+    GF.buildMarquee('marqueeTrack', ['Logo Design','UI Kits','Icon Packs','Branding','Motion Design','Social Media','Assets Premium','100% Vetorial']);
+    GF.initLoader(() => {
+      GF.animateNavbar(0);
+      const title = document.querySelector('.page-title');
+      GF.splitReveal(title, 0);
+      document.querySelectorAll('.gf-fade').forEach((el,i) => GF.fadeIn(el, 300 + i * 100));
+    });
+    GF.initScrollReveal('.gf-reveal');
+    loadCategories();
+  </script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+/**
+ * Gridflow — animations.css
+ * Reusable animation utilities and keyframes
+ */
+
+:root {
+  --gf-ease: cubic-bezier(0.65, 0.05, 0, 1);
+  --gf-duration: 0.75s;
+}
+
+/* ===== NO CURSOR ===== */
+*, *::before, *::after { cursor: none !important; }
+
+/* ===== CUSTOM CURSOR ===== */
+.gf-cursor {
+  position: fixed;
+  top: 0; left: 0;
+  width: 10px; height: 10px;
+  background: #111;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.35s var(--gf-ease), height 0.35s var(--gf-ease);
+  will-change: left, top;
+}
+
+.gf-cursor-ring {
+  position: fixed;
+  top: 0; left: 0;
+  width: 36px; height: 36px;
+  border: 1.5px solid rgba(17,17,17,0.3);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: width 0.5s var(--gf-ease), height 0.5s var(--gf-ease), border-color 0.3s;
+  will-change: left, top;
+}
+
+.gf-cursor.sm { width: 5px; height: 5px; }
+.gf-cursor-ring.lg { width: 52px; height: 52px; border-color: rgba(17,17,17,0.15); }
+
+/* ===== PAGE LOADER ===== */
+.gf-loader {
+  position: fixed;
+  inset: 0;
+  background: #111;
+  z-index: 8000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  pointer-events: none;
+}
+
+.gf-loader-logo {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  font-family: 'Inter', sans-serif;
+}
+
+.gf-loader-bar-track {
+  width: 160px;
+  height: 1px;
+  background: rgba(255,255,255,0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.gf-loader-bar {
+  height: 100%;
+  background: #fff;
+  width: 0%;
+  transition: width 0.5s var(--gf-ease);
+}
+
+.gf-loader.out {
+  animation: gf-loader-out 0.7s var(--gf-ease) forwards;
+}
+
+@keyframes gf-loader-out {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(-100%); }
+}
+
+/* ===== MARQUEE ===== */
+.gf-marquee {
+  overflow: hidden;
+  border-top: 1px solid #f0f0f0;
+  border-bottom: 1px solid #f0f0f0;
+  padding: 0.85rem 0;
+  background: #fff;
+}
+
+.gf-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: gf-marquee 30s linear infinite;
+}
+
+.gf-marquee-track:hover { animation-play-state: paused; }
+
+.gf-marquee-item {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0 2rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #bbb;
+  white-space: nowrap;
+  font-family: 'Inter', sans-serif;
+}
+
+.gf-marquee-sep {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: #ddd;
+  flex-shrink: 0;
+}
+
+@keyframes gf-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ===== SPLIT TEXT ===== */
+.gf-split-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.gf-split-inner {
+  display: inline-block;
+  transform: translateY(110%);
+  transition: transform var(--gf-duration) var(--gf-ease);
+}
+
+.gf-split-word.in { .gf-split-inner { transform: translateY(0); } }
+
+/* Using class on parent */
+.gf-reveal-text .gf-split-word .gf-split-inner { transform: translateY(0); }
+
+/* ===== FADE REVEAL ===== */
+.gf-fade {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity var(--gf-duration) var(--gf-ease),
+              transform var(--gf-duration) var(--gf-ease);
+}
+
+.gf-fade.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===== SCROLL REVEAL ===== */
+.gf-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity var(--gf-duration) var(--gf-ease),
+              transform var(--gf-duration) var(--gf-ease);
+}
+
+.gf-reveal.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Clip reveal (for images / cards) */
+.gf-clip {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.85s var(--gf-ease);
+}
+
+.gf-clip.in {
+  clip-path: inset(0 0 0% 0);
+}
+
+/* ===== KEYFRAMES ===== */
+@keyframes gf-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes gf-spin-slow {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes gf-line-up {
+  from { transform: translateY(110%); }
+  to   { transform: translateY(0); }
+}
+
+@keyframes gf-fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gf-grid-drift {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(60px, 60px); }
+}
+
+@keyframes gf-badge-bump {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.45); }
+  100% { transform: scale(1); }
+}
+
+@keyframes gf-item-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gf-navbar-in {
+  from { transform: translateY(-100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
