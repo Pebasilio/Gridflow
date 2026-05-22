@@ -348,6 +348,7 @@
       list.forEach((product, i) => {
         const card = document.createElement('div');
         card.className = 'product-card gf-reveal';
+        card.setAttribute('data-cursor-text', 'VER DETALHES');
         card.style.transitionDelay = `${i * 50}ms`;
         card.style.cursor = 'pointer';
         card.innerHTML = `
@@ -363,7 +364,7 @@
             <p class="product-description">${product.description || ''}</p>
             <div class="product-footer">
               <div class="product-price"><span>R$</span>${fmt(product.price)}</div>
-              <button class="btn-buy">Adicionar</button>
+              <button class="btn-buy" data-cursor-text="ADICIONAR">Adicionar</button>
             </div>
           </div>`;
         card.querySelector('.btn-buy').addEventListener('click', e => {

@@ -20,6 +20,14 @@ const GF = (() => {
       document.body.appendChild(ring);
     }
 
+    // Injeta a tag de texto interno do cursor ring
+    let cursorText = ring.querySelector('.gf-cursor-text');
+    if (!cursorText) {
+      cursorText = document.createElement('span');
+      cursorText.className = 'gf-cursor-text';
+      ring.appendChild(cursorText);
+    }
+
     let mx = -200, my = -200, rx = -200, ry = -200;
 
     document.addEventListener('mousemove', e => {
@@ -38,16 +46,38 @@ const GF = (() => {
     })();
 
     document.addEventListener('mouseover', e => {
-      if (e.target.closest(hoverTargets)) {
+      const target = e.target.closest(hoverTargets);
+      if (target) {
         dot.classList.add('sm');
         ring.classList.add('lg');
+      }
+
+      // Lando Norris Custom Cursor Text
+      const textTarget = e.target.closest('[data-cursor-text]');
+      if (textTarget) {
+        const text = textTarget.getAttribute('data-cursor-text');
+        cursorText.textContent = text;
+        ring.classList.add('has-text');
+        dot.classList.add('has-text');
       }
     });
 
     document.addEventListener('mouseout', e => {
-      if (e.target.closest(hoverTargets)) {
+      const target = e.target.closest(hoverTargets);
+      if (target) {
         dot.classList.remove('sm');
         ring.classList.remove('lg');
+      }
+
+      const textTarget = e.target.closest('[data-cursor-text]');
+      if (textTarget) {
+        ring.classList.remove('has-text');
+        dot.classList.remove('has-text');
+        setTimeout(() => {
+          if (!ring.classList.contains('has-text')) {
+            cursorText.textContent = '';
+          }
+        }, 200);
       }
     });
 
@@ -60,6 +90,11 @@ const GF = (() => {
       dot.style.opacity  = '1';
       ring.style.opacity = '1';
     });
+
+    // Inicializa automaticamente todas as outras animações premium do pacote
+    initSmoothScroll();
+    initSmartNavbar();
+    initCardSpotlight();
   }
 
   /* ─── CARREGADOR DE PÁGINA ──────────────────────────────── */
@@ -205,5 +240,88 @@ const GF = (() => {
     nav.style.animation = `gf-navbar-in 0.7s var(--gf-ease, cubic-bezier(0.65,0.05,0,1)) ${delay}ms both`;
   }
 
-  return { initCursor, initLoader, splitReveal, fadeIn, initScrollReveal, buildMarquee, animateNavbar, EASE };
+  /* ─── ROLAGEM SUAVE (LENIS) ────────────────────────────── */
+  function initSmoothScroll() {
+    if (document.getElementById('gf-lenis-script')) return;
+
+    const script = document.createElement('script');
+    script.id = 'gf-lenis-script';
+    script.src = 'https://unpkg.com/lenis@1.1.20/dist/lenis.min.js';
+    script.onload = () => {
+      const lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        orientation: 'vertical',
+        gestureOrientation: 'vertical',
+        smoothWheel: true,
+        wheelMultiplier: 1,
+        smoothTouch: false,
+        touchMultiplier: 2,
+        infinite: false,
+      });
+
+      function raf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+      }
+      requestAnimationFrame(raf);
+
+      window.lenis = lenis;
+    };
+    document.head.appendChild(script);
+  }
+
+  /* ─── SMART STICKY NAVBAR ──────────────────────────────── */
+  function initSmartNavbar() {
+    const nav = document.querySelector('.navbar');
+    if (!nav) return;
+
+    let lastScrollY = window.scrollY;
+    let threshold = 5;
+
+    window.addEventListener('scroll', () => {
+      const currentScrollY = window.scrollY;
+      const diff = currentScrollY - lastScrollY;
+
+      if (Math.abs(diff) < threshold) return;
+
+      if (currentScrollY > 120 && diff > 0) {
+        nav.classList.add('navbar--hidden');
+      } else if (diff < 0) {
+        nav.classList.remove('navbar--hidden');
+      }
+
+      lastScrollY = currentScrollY;
+    }, { passive: true });
+  }
+
+  /* ─── CARD SPOTLIGHT EFFECT ────────────────────────────── */
+  function initCardSpotlight() {
+    const updateSpotlight = (e) => {
+      const cards = document.querySelectorAll('.product-card');
+      cards.forEach(card => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+      });
+    };
+
+    document.addEventListener('mousemove', updateSpotlight, { passive: true });
+  }
+
+  return { 
+    initCursor, 
+    initLoader, 
+    splitReveal, 
+    fadeIn, 
+    initScrollReveal, 
+    buildMarquee, 
+    animateNavbar, 
+    initSmoothScroll,
+    initSmartNavbar,
+    initCardSpotlight,
+    EASE 
+  };
 })();

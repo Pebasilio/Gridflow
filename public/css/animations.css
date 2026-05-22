@@ -34,12 +34,46 @@
   pointer-events: none;
   z-index: 9998;
   transform: translate(-50%, -50%);
-  transition: width 0.5s var(--gf-ease), height 0.5s var(--gf-ease), border-color 0.3s;
+  transition: width 0.4s var(--gf-ease), height 0.4s var(--gf-ease), border-color 0.3s, background-color 0.4s var(--gf-ease);
   will-change: left, top;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.gf-cursor-text {
+  position: absolute;
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.3s var(--gf-ease), transform 0.35s var(--gf-ease);
+  pointer-events: none;
+  font-family: 'Inter', sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .gf-cursor.sm { width: 5px; height: 5px; }
 .gf-cursor-ring.lg { width: 52px; height: 52px; border-color: rgba(17,17,17,0.15); }
+
+/* Cursor com texto (Lando Norris style) */
+.gf-cursor-ring.has-text {
+  width: 80px;
+  height: 80px;
+  background: rgba(17, 17, 17, 0.95);
+  border-color: transparent;
+}
+.gf-cursor-ring.has-text .gf-cursor-text {
+  opacity: 1;
+  transform: scale(1);
+}
+.gf-cursor.has-text {
+  opacity: 0 !important; /* Esconde a bolinha central para focar no anel maior */
+}
 
 /* ===== PAGE LOADER ===== */
 .gf-loader {
@@ -224,3 +258,64 @@
   from { transform: translateY(-100%); opacity: 0; }
   to   { transform: translateY(0);    opacity: 1; }
 }
+
+/* ===== LENIS SMOOTH SCROLL ===== */
+html.lenis, html.lenis body {
+  height: auto;
+}
+.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis-stopped {
+  overflow: hidden;
+}
+.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* ===== SMART NAVBAR ===== */
+.navbar {
+  transition: transform 0.45s var(--gf-ease), opacity 0.45s var(--gf-ease), background-color 0.3s;
+  will-change: transform, opacity;
+}
+.navbar.navbar--hidden {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+/* ===== CARD SPOTLIGHT (Apple/Tech style) ===== */
+.product-card {
+  position: relative;
+  z-index: 10;
+  transition: border-color 0.3s var(--gf-ease), box-shadow 0.3s var(--gf-ease), transform 0.3s var(--gf-ease) !important;
+}
+.product-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 12px;
+  background: radial-gradient(
+    400px circle at var(--mouse-x, 0px) var(--mouse-y, 0px),
+    rgba(17, 17, 17, 0.05),
+    transparent 50%
+  );
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s var(--gf-ease);
+}
+.product-card:hover::before {
+  opacity: 1;
+}
+.product-card:hover {
+  transform: translateY(-3px);
+}
+.product-card .product-image-wrapper,
+.product-card .product-body {
+  position: relative;
+  z-index: 1;
+}
+

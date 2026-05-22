@@ -402,6 +402,7 @@
     function createCard(product) {
       const card = document.createElement('div');
       card.className = 'product-card gf-reveal';
+      card.setAttribute('data-cursor-text', 'VER DETALHES');
       card.style.cursor = 'pointer';
       card.innerHTML = `
         <div class="product-image-wrapper">
@@ -416,7 +417,7 @@
           <p class="product-description">${product.description || ''}</p>
           <div class="product-footer">
             <div class="product-price"><span>R$</span>${fmt(product.price)}</div>
-            <button class="btn-buy">Adicionar</button>
+            <button class="btn-buy" data-cursor-text="ADICIONAR">Adicionar</button>
           </div>
         </div>`;
       card.querySelector('.btn-buy').addEventListener('click', e => {

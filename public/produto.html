@@ -246,7 +246,7 @@
               <span id="prodPrice">—</span>
             </span>
           </div>
-          <button class="btn-add-cart" id="btnAddCart">
+          <button class="btn-add-cart" id="btnAddCart" data-cursor-text="ADICIONAR">
             <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
             Adicionar ao Carrinho
           </button>
@@ -397,6 +397,7 @@
           const card = document.createElement('a');
           card.href = `/produto.html?id=${r.id}`;
           card.className = 'product-card';
+          card.setAttribute('data-cursor-text', 'VER DETALHES');
           card.innerHTML = `
             <div class="product-card-image">
               <img src="${r.image_url || `https://picsum.photos/seed/${r.id}/400/300`}"
@@ -408,7 +409,7 @@
               <div class="product-card-name">${r.name}</div>
               <div class="product-card-footer">
                 <div class="product-card-price"><span>R$</span>${fmt(r.price)}</div>
-                <button class="btn-card-buy" data-id="${r.id}">Adicionar</button>
+                <button class="btn-card-buy" data-id="${r.id}" data-cursor-text="ADICIONAR">Adicionar</button>
               </div>
             </div>`;
           card.querySelector('.btn-card-buy').addEventListener('click', e => {

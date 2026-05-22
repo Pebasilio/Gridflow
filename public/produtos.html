@@ -269,6 +269,7 @@
           const card = document.createElement('a');
           card.href = `/categoria.html?cat=${slug}`;
           card.className = 'category-card gf-reveal';
+          card.setAttribute('data-cursor-text', 'VER CATEGORIA');
           card.style.transitionDelay = `${i * 60}ms`;
           card.innerHTML = `
             <div class="category-card-icon">${ICONS[cat.category] || '📦'}</div>
